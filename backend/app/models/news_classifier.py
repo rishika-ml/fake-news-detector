@@ -2,6 +2,8 @@ import torch
 import torch.nn as nn
 from transformers import AutoTokenizer, AutoModel
 import logging
+import requests
+import os
 
 logger = logging.getLogger(__name__)
 
@@ -27,6 +29,23 @@ class NewsClassifier:
         
     def load(self):
         try:
+            # Download model if not exists
+            if not os.path.exists(self.model_path):
+                logger.info(f"Model not found at {self.model_path}. Downloading...")
+                url = os.environ.get('MODEL_URL')
+                if not url:
+                    raise ValueError("MODEL_URL environment variable not set")
+                
+                os.makedirs(os.path.dirname(self.model_path), exist_ok=True)
+                response = requests.get(url, stream=True)
+                response.raise_for_status()
+                
+                with open(self.model_path, 'wb') as f:
+                    for chunk in response.iter_content(chunk_size=8192):
+                        if chunk:
+                            f.write(chunk)
+                logger.info(f"Model downloaded successfully to {self.model_path}")
+            
             logger.info(f"Loading model from {self.model_path}")
             
             self.tokenizer = AutoTokenizer.from_pretrained("xlm-roberta-base")
