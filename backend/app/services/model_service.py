@@ -15,14 +15,11 @@ class ModelService:
         try:
             model_path = config.model_path
             
-            # Check if model exists
-            if not os.path.exists(model_path):
-                raise FileNotFoundError(f"Model file not found at {model_path}")
-            
+            # Don't check if file exists - let NewsClassifier handle download
             logger.info(f"Loading model from {model_path}")
             
             classifier = NewsClassifier(model_path)
-            classifier.load()
+            classifier.load()  # This will download if needed
             
             self.model = classifier
             self.is_loaded = True
